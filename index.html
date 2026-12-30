@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Prestige Clicker</title>
+<style>
+  :root{
+    --bg:#0a0a14; --bg2:#12121f; --panel:#161626; --panel2:#1e1e33;
+    --line:#2a2a45; --txt:#e8e8ff; --dim:#8a8ab0;
+    --cy:#22e6ff; --mg:#ff3ea5; --gd:#ffd24a; --gr:#3effa0; --rd:#ff5577;
+    --shadow:0 6px 24px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden}
+  body{
+    background:radial-gradient(1200px 800px at 50% -10%, #1a1a33 0%, var(--bg) 60%);
+    color:var(--txt);
+    font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    user-select:none;-webkit-user-select:none;
+    touch-action:manipulation;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  #app{display:flex;flex-direction:column;height:100%;max-width:760px;margin:0 auto;position:relative}
+
+  /* ---------- HEADER ---------- */
+  header{
+    padding:10px 14px 6px; display:flex; flex-direction:column; gap:6px;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(34,230,255,.06), transparent);
+  }
+  .title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .title h1{
+    font-size:15px;margin:0;font-weight:800;letter-spacing:2px;
+    color:var(--cy);text-shadow:0 0 12px rgba(34,230,255,.5);
+  }
+  .btn-icon{
+    width:36px;height:36px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel);color:var(--txt);font-size:16px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:transform .08s, background .15s;
+  }
+  .btn-icon:active{transform:scale(.9)}
+  .btn-icon.off{opacity:.45}
+  .stats-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--dim)}
+  .stats-row b{color:var(--txt);font-variant-numeric:tabular-nums}
+  .stats-row .coin{color:var(--gd)}
+
+  /* ---------- MAIN CLICK AREA ---------- */
+  #clickArea{
+    flex:0 0 auto; height:38vh; min-height:200px;
+    display:flex;align-items:center;justify-content:center;position:relative;
+    overflow:hidden;
+  }
+  #orb{
+    width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #6ff2ff 0%, var(--cy) 35%, #0a5e8a 100%);
+    box-shadow:0 0 40px rgba(34,230,255,.55), 0 0 90px rgba(34,230,255,.25), inset 0 0 30px rgba(255,255,255,.35);
+    cursor:pointer;position:relative;
+    transition:transform .08s cubic-bezier(.34,1.56,.64,1);
+    animation:pulse 2.4s ease-in-out infinite;
+    will-change:transform;
+  }
+  #orb:active{transform:scale(.88)}
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 40px rgba(34,230,255,.55),0 0 90px rgba(34,230,255,.25),inset 0 0 30px rgba(255,255,255,.35)}
+    50%{box-shadow:0 0 55px rgba(34,230,255,.75),0 0 120px rgba(34,230,255,.35),inset 0 0 40px rgba(255,255,255,.5)}
+  }
+  .floater{
+    position:absolute;pointer-events:none;font-weight:800;font-size:16px;
+    color:#fff;text-shadow:0 0 8px var(--cy),0 0 16px var(--cy);
+    animation:floatUp .9s ease-out forwards;font-variant-numeric:tabular-nums;
+  }
+  @keyframes floatUp{
+    0%{transform:translate(-50%,-50%) scale(.6);opacity:0}
+    15%{transform:translate(-50%,-50%) scale(1.15);opacity:1}
+    100%{transform:translate(-50%,-160%) scale(1);opacity:0}
+  }
+  .particle{
+    position:absolute;width:6px;height:6px;border-radius:50%;
+    background:var(--cy);pointer-events:none;
+    box-shadow:0 0 8px var(--cy);
+  }
+  #comboBadge{
+    position:absolute;top:12px;left:50%;transform:translateX(-50%);
+    font-size:12px;font-weight:800;color:var(--mg);
+    text-shadow:0 0 10px rgba(255,62,165,.8);
+    opacity:0;transition:opacity .2s;pointer-events:none;
+  }
+  #comboBadge.on{opacity:1}
+
+  /* ---------- TABS ---------- */
+  nav.tabs{
+    display:flex;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line);
+    background:var(--bg2);
+  }
+  nav.tabs button{
+    flex:1;padding:9px 6px;border-radius:10px;border:1px solid transparent;
+    background:transparent;color:var(--dim);font-size:12px;font-weight:700;
+    cursor:pointer;transition:all .15s;letter-spacing:.5px;
+  }
+  nav.tabs button.active{
+    background:linear-gradient(180deg, rgba(34,230,255,.18), rgba(34,230,255,.05));
+    color:var(--cy);border-color:rgba(34,230,255,.35);
+    box-shadow:0 0 12px rgba(34,230,255,.2);
+  }
+  nav.tabs button .dot{
+    display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gr);
+    margin-left:4px;vertical-align:middle;box-shadow:0 0 6px var(--gr);
+    opacity:0;transition:opacity .2s;
+  }
+  nav.tabs button .dot.on{opacity:1}
+
+  /* ---------- PANEL ---------- */
+  #panel{
+    flex:1;overflow-y:auto;overflow-x:hidden;padding:10px;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+  }
+  #panel::-webkit-scrollbar{width:6px}
+  #panel::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+  .section{display:none}
+  .section.active{display:block}
+
+  .card{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:14px;
+    padding:12px;margin-bottom:8px;
+    display:flex;align-items:center;gap:10px;
+    transition:border-color .15s, transform .08s;
+  }
+  .card:active{transform:scale(.985)}
+  .card.affordable{border-color:rgba(62,255,160,.5);box-shadow:0 0 14px rgba(62,255,160,.12)}
+  .card.locked{opacity:.55}
+  .card .ico{
+    width:46px;height:46px;flex:0 0 46px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;font-size:22px;
+    background:rgba(34,230,255,.1);border:1px solid rgba(34,230,255,.25);
+  }
+  .card .body{flex:1;min-width:0}
+  .card .name{font-weight:700;font-size:14px;margin-bottom:2px;display:flex;align-items:center;gap:6px}
+  .card .name .badge{
+    font-size:9px;font-weight:800;padding:2px 6px;border-radius:6px;
+    background:rgba(255,210,74,.15);color:var(--gd);letter-spacing:.5px;
+  }
+  .card .sub{font-size:11px;color:var(--dim);line-height:1.35}
+  .card .sub b{color:var(--gr);font-variant-numeric:tabular-nums}
+  .card .buy{
+    flex:0 0 auto;padding:8px 12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel);color:var(--txt);font-weight:800;font-size:12px;
+    cursor:pointer;min-width:82px;text-align:center;font-variant-numeric:tabular-nums;
+    transition:all .12s;
+  }
+  .card.affordable .buy{
+    background:linear-gradient(180deg, rgba(62,255,160,.25), rgba(62,255,160,.08));
+    border-color:rgba(62,255,160,.5);color:var(--gr);
+  }
+  .card.affordable .buy:active{transform:scale(.94)}
+  .card .buy:disabled{opacity:.5;cursor:not-allowed}
+  .card .buy small{display:block;font-weight:600;font-size:10px;opacity:.8;margin-top:1px}
+
+  /* Prestige button */
+  .prestige-hero{
+    text-align:center;padding:16px;border-radius:16px;margin-bottom:10px;
+    background:radial-gradient(circle at 50% 0%, rgba(255,62,165,.18), transparent 70%),
+               linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid rgba(255,62,165,.35);
+  }
+  .prestige-hero h2{margin:0 0 6px;font-size:16px;color:var(--mg);text-shadow:0 0 12px rgba(255,62,165,.6)}
+  .prestige-hero p{margin:0 0 12px;font-size:12px;color:var(--dim);line-height:1.4}
+  .prestige-hero .gain{font-size:26px;font-weight:900;color:var(--gd);text-shadow:0 0 16px rgba(255,210,74,.7);font-variant-numeric:tabular-nums}
+  .prestige-hero .gain small{font-size:12px;font-weight:600;color:var(--dim);display:block;margin-top:2px}
+  .btn-big{
+    margin-top:12px;width:100%;padding:14px;border-radius:12px;border:none;
+    background:linear-gradient(135deg,var(--mg),#b02cff);color:#fff;
+    font-weight:900;font-size:15px;letter-spacing:1px;cursor:pointer;
+    box-shadow:0 0 24px rgba(255,62,165,.45);
+    transition:transform .08s, box-shadow .2s;
+  }
+  .btn-big:active{transform:scale(.96)}
+  .btn-big:disabled{opacity:.35;box-shadow:none;cursor:not-allowed}
+
+  .hint{font-size:11px;color:var(--dim);text-align:center;padding:6px;line-height:1.4}
+  .reset-btn{
+    display:block;margin:20px auto;padding:8px 14px;border-radius:10px;
+    background:transparent;border:1px solid rgba(255,85,119,.4);
+    color:var(--rd);font-size:11px;font-weight:700;cursor:pointer;
+  }
+  .reset-btn:active{background:rgba(255,85,119,.1)}
+
+  /* ---------- TOASTS ---------- */
+  #toasts{
+    position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:50%;transform:translateX(-50%);
+    display:flex;flex-direction:column;gap:6px;z-index:100;pointer-events:none;
+    max-width:90vw;
+  }
+  .toast{
+    padding:10px 16px;border-radius:12px;
+    background:linear-gradient(135deg, rgba(34,230,255,.2), rgba(34,230,255,.05));
+    border:1px solid rgba(34,230,255,.5);
+    color:var(--txt);font-size:12px;font-weight:700;
+    box-shadow:0 6px 24px rgba(0,0,0,.5), 0 0 20px rgba(34,230,255,.25);
+    animation:toastIn .35s cubic-bezier(.34,1.56,.64,1), toastOut .4s ease-in 2.6s forwards;
+    display:flex;align-items:center;gap:8px;
+  }
+  .toast .ico{font-size:18px}
+  .toast.gold{background:linear-gradient(135deg, rgba(255,210,74,.25), rgba(255,210,74,.05));border-color:rgba(255,210,74,.6);box-shadow:0 6px 24px rgba(0,0,0,.5),0 0 20px rgba(255,210,74,.3)}
+  .toast.pink{background:linear-gradient(135deg, rgba(255,62,165,.25), rgba(255,62,165,.05));border-color:rgba(255,62,165,.6);box-shadow:0 6px 24px rgba(0,0,0,.5),0 0 20px rgba(255,62,165,.3)}
+  @keyframes toastIn{from{opacity:0;transform:translateY(-20px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+  @keyframes toastOut{to{opacity:0;transform:translateY(-10px)}}
+
+  /* ---------- OVERLAY (welcome / offline) ---------- */
+  #overlay{
+    position:fixed;inset:0;background:rgba(5,5,12,.92);backdrop-filter:blur(8px);
+    display:flex;align-items:center;justify-content:center;padding:20px;z-index:200;
+    opacity:0;pointer-events:none;transition:opacity .3s;
+  }
+  #overlay.on{opacity:1;pointer-events:auto}
+  .modal{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:18px;padding:24px;max-width:340px;width:100%;
+    text-align:center;box-shadow:var(--shadow);
+  }
+  .modal h2{margin:0 0 10px;font-size:18px;color:var(--cy);text-shadow:0 0 12px rgba(34,230,255,.5)}
+  .modal p{margin:0 0 16px;font-size:13px;color:var(--dim);line-height:1.5}
+  .modal .big-num{font-size:28px;font-weight:900;color:var(--gd);text-shadow:0 0 16px rgba(255,210,74,.6);margin:8px 0;font-variant-numeric:tabular-nums}
+  .modal button{
+    padding:12px 24px;border-radius:12px;border:none;
+    background:linear-gradient(135deg,var(--cy),#0a9ecf);color:#001018;
+    font-weight:900;font-size:14px;cursor:pointer;letter-spacing:.5px;
+    box-shadow:0 0 20px rgba(34,230,255,.4);
+  }
+  .modal button:active{transform:scale(.96)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="title">
+      <h1>⚡ NEON IDLE</h1>
+      <div style="display:flex;gap:6px">
+        <button class="btn-icon" id="btnSound" title="Sonido">🔊</button>
+        <button class="btn-icon" id="btnPause" title="Pausar">⏸</button>
+      </div>
+    </div>
+    <div class="stats-row">
+      <span>💎 <b class="coin" id="sCoins">0</b></span>
+      <span>⚡ <b id="sCps">0</b>/s</span>
+      <span>🌀 <b id="sCores">0</b></span>
+    </div>
+  </header>
+
+  <div id="clickArea">
+    <div id="comboBadge"></div>
+    <div id="orb"></div>
+  </div>
+
+  <nav class="tabs">
+    <button data-tab="gen" class="active">Generadores</button>
+    <button data-tab="upg">Mejoras<span class="dot" id="dotUpg"></span></button>
+    <button data-tab="pres">Prestigio<span class="dot" id="dotPres"></span></button>
+    <button data-tab="ach">Logros</button>
+  </nav>
+
+  <div id="panel">
+    <div class="section active" id="sec-gen"></div>
+    <div class="section" id="sec-upg"></div>
+    <div class="section" id="sec-pres"></div>
+    <div class="section" id="sec-ach"></div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<div id="overlay">
+  <div class="modal" id="modal">
+    <h2>⚡ Prestige Clicker</h2>
+    <p>Toca el orbe para generar energía. Compra generadores y mejoras. Cuando la producción sea alta, <b style="color:var(--mg)">prestigia</b> para ganar Núcleos permanentes y multiplicar todo.</p>
+    <button id="btnStart">COMENZAR</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   CONFIG
+   ========================================================= */
+const SAVE_KEY = 'neon_idle_save_v1';
+const OFFLINE_CAP_SECONDS = 4 * 3600; // 4h máximo offline
+const PRESTIGE_DIV = 1e9;             // 1e9 monedas para 1er núcleo
+const COMBO_WINDOW = 1400;            // ms para mantener combo
+const COMBO_MAX = 10;
+const TICK_MS = 100;
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const defaultState = () => ({
+  coins: 0,
+  totalCoins: 0,
+  totalClicks: 0,
+  cores: 0,          // moneda de prestigio (gastable)
+  totalCores: 0,     // total ganado ever (para stats)
+  prestiges: 0,
+  gens: {},          // id -> cantidad
+  upgs: {},          // id -> bool (comprado)
+  ach: {},           // id -> bool
+  // Mejoras de prestigio (permanentes, compradas con cores)
+  pUpgs: {},         // id -> nivel
+  lastSave: Date.now(),
+  muted: false,
+  paused: false,
+});
+
+let state = defaultState();
+
+/* =========================================================
+   DATA: GENERADORES
+   ========================================================= */
+// baseCost, baseCps (monedas por segundo por unidad), nombre, icono
+const GENERATORS = [
+  { id:'cursor',  name:'Dedo Espectral',   ico:'👆', baseCost:15,      baseCps:0.1,    desc:'Un clic fantasma por segundo.' },
+  { id:'drone',   name:'Dron Recolector',  ico:'🛸', baseCost:120,     baseCps:1,      desc:'Sobrevuela y extrae energía.' },
+  { id:'reactor', name:'Reactor Menor',    ico:'⚛️', baseCost:1400,    baseCps:8,      desc:'Fisión estable. Muy rentable.' },
+  { id:'core',    name:'Núcleo de Plasma', ico:'🔥', baseCost:15000,   baseCps:47,     desc:'Contenido en un campo magnético.' },
+  { id:'forge',   name:'Forja Estelar',    ico:'⭐', baseCost:180000,  baseCps:260,    desc:'Fusiona átomos en energía pura.' },
+  { id:'rift',    name:'Grieta Cuántica',  ico:'🌀', baseCost:2100000, baseCps:1400,   desc:'Cosecha energía de otra dimensión.' },
+  { id:'sing',    name:'Cantante Singular',ico:'🌌', baseCost:26000000,baseCps:7800,   desc:'La fuente definitiva de poder.' },
+];
+
+// Costo crece 15% por unidad comprada
+const COST_GROWTH = 1.15;
+function genCost(g, owned){
+  return Math.ceil(g.baseCost * Math.pow(COST_GROWTH, owned));
+}
+function genCps(g, owned){
+  return g.baseCps * owned;
+}
+
+/* =========================================================
+   DATA: MEJORAS (una compra cada una, aplican multiplicadores)
+   ========================================================= */
+// type: 'clickMult' | 'genMult' | 'globalMult' | 'critClick' | 'comboBoost'
+const UPGRADES = [
+  { id:'u1',  name:'Guante de Neón',    ico:'🧤', cost:100,     type:'clickMult', value:2,  desc:'Duplica el poder de clic.' },
+  { id:'u2',  name:'Amplificador I',    ico:'📡', cost:500,     type:'genMult',   value:1.5,desc:'+50% producción de generadores.' },
+  { id:'u3',  name:'Batería Cuántica',  ico:'🔋', cost:2500,    type:'clickMult', value:3,  desc:'x3 poder de clic.' },
+  { id:'u4',  name:'Sincronía Global',  ico:'🔗', cost:12000,   type:'globalMult',value:2,  desc:'x2 a TODA la producción (incluye clics).' },
+  { id:'u5',  name:'Guante Estelar',    ico:'🥊', cost:60000,   type:'clickMult', value:5,  desc:'x5 poder de clic.' },
+  { id:'u6',  name:'Amplificador II',   ico:'📶', cost:250000,  type:'genMult',   value:2,  desc:'x2 producción de generadores.' },
+  { id:'u7',  name:'Impacto Crítico',   ico:'💥', cost:400000,  type:'critClick', value:0.15,desc:'15% de clics hacen x10 daño.' },
+  { id:'u8',  name:'Combo Maestro',     ico:'🔮', cost:1200000, type:'comboBoost',value:2,  desc:'El combo máximo sube a x20.' },
+  { id:'u9',  name:'Sincronía Total',   ico:'🌐', cost:8000000, type:'globalMult',value:3,  desc:'x3 a TODA la producción.' },
+  { id:'u10', name:'Dedo de Titán',     ico:'✋', cost:50000000,type:'clickMult', value:10, desc:'x10 poder de clic.' },
+  { id:'u11', name:'Fusión Estable',    ico:'⚡', cost:2e8,     type:'genMult',   value:3,  desc:'x3 producción de generadores.' },
+  { id:'u12', name:'Dios del Clic',     ico:'👑', cost:5e8,     type:'clickMult', value:25, desc:'x25 poder de clic.' },
+];
+
+/* =========================================================
+   DATA: MEJORAS DE PRESTIGIO (permanentes, con niveles)
+   ========================================================= */
+// Cada nivel cuesta más núcleos. effect: multiplicador o aditivo
+const PUPGRADES = [
+  { id:'p1', name:'Memoria Cósmica', ico:'🧠', max:20, baseCost:1,  costGrowth:1.6, desc:'+25% producción global por nivel.', effect:'globalMult', perLevel:0.25 },
+  { id:'p2', name:'Puño de Plasma',  ico:'👊', max:20, baseCost:1,  costGrowth:1.6, desc:'+30% poder de clic por nivel.',     effect:'clickMult',  perLevel:0.30 },
+  { id:'p3', name:'Semilla Cuántica',ico:'🌱', max:15, baseCost:3,  costGrowth:1.8, desc:'Empiezas cada run con 1000x nivel de monedas.', effect:'startCoins', perLevel:1000 },
+  { id:'p4', name:'Núcleos Codiciosos',ico:'💠',max:10, baseCost:5, costGrowth:2.0, desc:'+10% núcleos ganados por prestigio por nivel.', effect:'coreMult',  perLevel:0.10 },
+  { id:'p5', name:'Tiempo Robado',   ico:'⏳', max:10, baseCost:4,  costGrowth:1.9, desc:'+1h al tope de progreso offline por nivel.',    effect:'offlineCap', perLevel:3600 },
+];
+function pUpgradeCost(p, lvl){
+  return Math.ceil(p.baseCost * Math.pow(p.costGrowth, lvl));
+}
+
+/* =========================================================
+   DATA: LOGROS
+   ========================================================= */
+const ACHIEVEMENTS = [
+  { id:'a1',  name:'Primer clic',      ico:'👆', desc:'Haz tu primer clic.',           check:s=>s.totalClicks>=1 },
+  { id:'a2',  name:'Cien clics',       ico:'✋', desc:'Haz 100 clics.',                check:s=>s.totalClicks>=100 },
+  { id:'a3',  name:'Mil clics',        ico:'🤚', desc:'Haz 1000 clics.',               check:s=>s.totalClicks>=1000 },
+  { id:'a4',  name:'Primer generador', ico:'🛸', desc:'Compra tu primer generador.',   check:s=>Object.values(s.gens).reduce((a,b)=>a+b,0)>=1 },
+  { id:'a5',  name:'Ejército',         ico:'🏭', desc:'Ten 50 generadores en total.',  check:s=>Object.values(s.gens).reduce((a,b)=>a+b,0)>=50 },
+  { id:'a6',  name:'Millonario',       ico:'💰', desc:'Acumula 1,000,000 monedas.',    check:s=>s.totalCoins>=1e6 },
+  { id:'a7',  name:'Billonario',       ico:'💎', desc:'Acumula 1,000,000,000 monedas.',check:s=>s.totalCoins>=1e9 },
+  { id:'a8',  name:'Primer prestigio', ico:'🌀', desc:'Prestigia por primera vez.',    check:s=>s.prestiges>=1 },
+  { id:'a9',  name:'Renacido',         ico:'♻️', desc:'Prestigia 5 veces.',            check:s=>s.prestiges>=5 },
+  { id:'a10', name:'Deidad',           ico:'👑', desc:'Prestigia 25 veces.',           check:s=>s.prestiges>=25 },
+  { id:'a11', name:'Coleccionista',    ico:'🎯', desc:'Compra 5 mejoras.',             check:s=>Object.keys(s.upgs).length>=5 },
+  { id:'a12', name:'Maestro',          ico:'🏆', desc:'Compra 11 mejoras.',            check:s=>Object.keys(s.upgs).length>=11 },
+];
+
+/* =========================================================
+   CÁLCULOS
+   ========================================================= */
+function getGlobalMult(){
+  let m = 1;
+  UPGRADES.forEach(u=>{
+    if(state.upgs[u.id] && u.type==='globalMult') m *= u.value;
+  });
+  PUPGRADES.forEach(p=>{
+    if(p.effect==='globalMult'){
+      const lvl = state.pUpgs[p.id]||0;
+      m *= 1 + p.perLevel*lvl;
+    }
+  });
+  // Bonus de núcleos: cada núcleo total ganado da +1% (suave)
+  m *= 1 + state.totalCores * 0.01;
+  return m;
+}
+function getGenMult(){
+  let m = 1;
+  UPGRADES.forEach(u=>{ if(state.upgs[u.id] && u.type==='genMult') m *= u.value; });
+  return m;
+}
+function getClickMult(){
+  let m = 1;
+  UPGRADES.forEach(u=>{ if(state.upgs[u.id] && u.type==='clickMult') m *= u.value; });
+  PUPGRADES.forEach(p=>{
+    if(p.effect==='clickMult'){
+      const lvl = state.pUpgs[p.id]||0;
+      m *= 1 + p.perLevel*lvl;
+    }
+  });
+  return m;
+}
+function getComboMax(){
+  return UPGRADES.some(u=>u.id==='u8' && state.upgs[u.id]) ? 20 : COMBO_MAX;
+}
+function getCritChance(){
+  return UPGRADES.some(u=>u.id==='u7' && state.upgs[u.id]) ? 0.15 : 0;
+}
+function getClickPower(){
+  // Poder de clic base: 1 + 5% de la producción por segundo
+  const cps = getCps();
+  return (1 + cps * 0.05) * getClickMult() * getGlobalMult();
+}
+function getCps(){
+  let base = 0;
+  GENERATORS.forEach(g=>{
+    const owned = state.gens[g.id]||0;
+    base += genCps(g, owned);
+  });
+  return base * getGenMult() * getGlobalMult();
+}
+function getOfflineCapSeconds(){
+  let cap = OFFLINE_CAP_SECONDS;
+  PUPGRADES.forEach(p=>{
+    if(p.effect==='offlineCap'){
+      const lvl = state.pUpgs[p.id]||0;
+      cap += p.perLevel * lvl;
+    }
+  });
+  return cap;
+}
+function getPrestigeGain(){
+  // sqrt para que crezca suave. 1e9 -> 1 núcleo base
+  const raw = Math.floor(Math.sqrt(state.totalCoins / PRESTIGE_DIV));
+  if(raw < 1) return 0;
+  let mult = 1;
+  PUPGRADES.forEach(p=>{
+    if(p.effect==='coreMult'){
+      const lvl = state.pUpgs[p.id]||0;
+      mult += p.perLevel * lvl;
+    }
+  });
+  return Math.floor(raw * mult);
+}
+
+/* =========================================================
+   FORMATO DE NÚMEROS
+   ========================================================= */
+const UNITS = ['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','UDc','DDc'];
+function fmt(n){
+  if(n === Infinity) return '∞';
+  if(n < 0) return '-' + fmt(-n);
+  if(n < 1000) return (n < 10 ? n.toFixed(1).replace(/\.0$/,'') : Math.floor(n).toString());
+  let u = 0;
+  while(n >= 1000 && u < UNITS.length-1){ n /= 1000; u++; }
+  return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : n.toFixed(0)) + UNITS[u];
+}
+
+/* =========================================================
+   AUDIO (Web Audio API, sintetizado)
+   ========================================================= */
+let audioCtx = null;
+function initAudio(){
+  if(audioCtx) return;
+  try{
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }catch(e){}
+}
+function beep(freq, dur, type, vol){
+  if(!audioCtx || state.muted) return;
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type || 'sine';
+  o.frequency.value = freq;
+  const v = vol || 0.08;
+  g.gain.setValueAtTime(v, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+  o.connect(g).connect(audioCtx.destination);
+  o.start();
+  o.stop(audioCtx.currentTime + dur);
+}
+function sfxClick(combo){
+  const base = 440 + combo * 40;
+  beep(base, 0.06, 'triangle', 0.06);
+}
+function sfxBuy(){
+  beep(660, 0.08, 'square', 0.05);
+  setTimeout(()=>beep(880, 0.1, 'square', 0.05), 60);
+}
+function sfxPrestige(){
+  beep(330, 0.15, 'sawtooth', 0.08);
+  setTimeout(()=>beep(440, 0.15, 'sawtooth', 0.08), 120);
+  setTimeout(()=>beep(660, 0.25, 'sawtooth', 0.08), 240);
+}
+function sfxAch(){
+  beep(880, 0.1, 'sine', 0.07);
+  setTimeout(()=>beep(1320, 0.15, 'sine', 0.07), 100);
+}
+
+/* =========================================================
+   UI: TABS
+   ========================================================= */
+const tabs = document.querySelectorAll('nav.tabs button');
+const sections = {
+  gen: document.getElementById('sec-gen'),
+  upg: document.getElementById('sec-upg'),
+  pres: document.getElementById('sec-pres'),
+  ach: document.getElementById('sec-ach'),
+};
+let currentTab = 'gen';
+tabs.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    tabs.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentTab = btn.dataset.tab;
+    Object.values(sections).forEach(s=>s.classList.remove('active'));
+    sections[currentTab].classList.add('active');
+    renderPanel();
+    // limpiar dot al abrir
+    const dot = btn.querySelector('.dot');
+    if(dot) dot.classList.remove('on');
+  });
+});
+
+/* =========================================================
+   RENDER: HEADER
+   ========================================================= */
+const elCoins = document.getElementById('sCoins');
+const elCps = document.getElementById('sCps');
+const elCores = document.getElementById('sCores');
+function renderHeader(){
+  elCoins.textContent = fmt(state.coins);
+  elCps.textContent = fmt(getCps());
+  elCores.textContent = fmt(state.cores);
+  document.title = fmt(state.coins) + ' ⚡ Neon Idle';
+}
+
+/* =========================================================
+   RENDER: GENERADORES
+   ========================================================= */
+function renderGens(){
+  const container = sections.gen;
+  let html = '';
+  GENERATORS.forEach(g=>{
+    const owned = state.gens[g.id]||0;
+    const cost = genCost(g, owned);
+    const can = state.coins >= cost;
+    const cpsEach = genCps(g, 1) * getGenMult() * getGlobalMult();
+    const totalCps = cpsEach * owned;
+    html += `
+      <div class="card ${can?'affordable':''}" data-buy="${g.id}">
+        <div class="ico">${g.ico}</div>
+        <div class="body">
+          <div class="name">${g.name} ${owned>0?`<span class="badge">x${owned}</span>`:''}</div>
+          <div class="sub">${g.desc}<br>+<b>${fmt(cpsEach)}</b>/s c/u ${owned>0?`· total <b>${fmt(totalCps)}</b>/s`:''}</div>
+        </div>
+        <button class="buy" data-buy="${g.id}" ${can?'':'disabled'}>
+          ${fmt(cost)}
+          <small>💎</small>
+        </button>
+      </div>`;
+  });
+  container.innerHTML = html;
+}
+
+/* =========================================================
+   RENDER: MEJORAS
+   ========================================================= */
+function renderUpgs(){
+  const container = sections.upg;
+  let html = '';
+  let anyAffordable = false;
+  UPGRADES.forEach(u=>{
+    if(state.upgs[u.id]) return;
+    const can = state.coins >= u.cost;
+    if(can) anyAffordable = true;
+    html += `
+      <div class="card ${can?'affordable':''}" data-buy-upg="${u.id}">
+        <div class="ico">${u.ico}</div>
+        <div class="body">
+          <div class="name">${u.name}</div>
+          <div class="sub">${u.desc}</div>
+        </div>
+        <button class="buy" data-buy-upg="${u.id}" ${can?'':'disabled'}>
+          ${fmt(u.cost)}
+          <small>💎</small>
+        </button>
+      </div>`;
+  });
+  // Mostrar compradas al final (colapsadas)
+  const bought = UPGRADES.filter(u=>state.upgs[u.id]);
+  if(bought.length){
+    html += `<div class="hint">✔ ${bought.length} mejora${bought.length>1?'s':''} comprada${bought.length>1?'s':''}</div>`;
+  } else if(html === ''){
+    html = `<div class="hint">No hay mejoras disponibles.</div>`;
+  }
+  container.innerHTML = html;
+  // dot indicador
+  document.getElementById('dotUpg').classList.toggle('on', anyAffordable && currentTab!=='upg');
+}
+
+/* =========================================================
+   RENDER: PRESTIGIO
+   ========================================================= */
+function renderPres(){
+  const container = sections.pres;
+  const gain = getPrestigeGain();
+  const canPrestige = gain >= 1;
+
+  let html = `
+    <div class="prestige-hero">
+      <h2>🌀 PRESTIGIO</h2>
+      <p>Reinicia monedas, generadores y mejoras normales. A cambio ganas <b style="color:var(--gd)">Núcleos</b> permanentes que dan bonificaciones para siempre.</p>
+      <div class="gain">${fmt(gain)}<small>Núcleos a ganar</small></div>
+      <button class="btn-big" id="btnPrestige" ${canPrestige?'':'disabled'}>
+        ${canPrestige?'PRESTIGIAR':'Necesitas '+fmt(PRESTIGE_DIV)+' monedas totales'}
+      </button>
+      <div class="hint">Total histórico: ${fmt(state.totalCoins)} 💎 · Prestigios: ${state.prestiges} · Núcleos totales: ${fmt(state.totalCores)}</div>
+    </div>
+  `;
+
+  html += `<div class="hint" style="text-align:left;padding:10px 4px 4px;font-weight:800;color:var(--mg)">✦ MEJORAS PERMANENTES (con Núcleos)</div>`;
+  PUPGRADES.forEach(p=>{
+    const lvl = state.pUpgs[p.id]||0;
+    const cost = pUpgradeCost(p, lvl);
+    const maxed = lvl >= p.max;
+    const can = !maxed && state.cores >= cost;
+    html += `
+      <div class="card ${can?'affordable':''}" ${maxed?'':`data-buy-pupg="${p.id}"`}>
+        <div class="ico">${p.ico}</div>
+        <div class="body">
+          <div class="name">${p.name} ${lvl>0?`<span class="badge">Nv ${lvl}/${p.max}</span>`:''}</div>
+          <div class="sub">${p.desc}</div>
+        </div>
+        ${maxed
+          ? `<button class="buy" disabled>MAX</button>`
+          : `<button class="buy" data-buy-pupg="${p.id}" ${can?'':'disabled'}>${fmt(cost)}<small>🌀</small></button>`}
+      </div>`;
+  });
+
+  html += `<button class="reset-btn" id="btnReset">⚠ Borrar todo el progreso</button>`;
+  container.innerHTML = html;
+  document.getElementById('dotPres').classList.toggle('on', canPrestige && currentTab!=='pres');
+}
+
+/* =========================================================
+   RENDER: LOGROS
+   ========================================================= */
+function renderAch(){
+  const container = sections.ach;
+  let html = '';
+  ACHIEVEMENTS.forEach(a=>{
+    const done = state.ach[a.id];
+    html += `
+      <div class="card ${done?'':'locked'}">
+        <div class="ico" style="${done?'background:rgba(255,210,74,.15);border-color:rgba(255,210,74,.4)':''}">${done?a.ico:'🔒'}</div>
+        <div class="body">
+          <div class="name">${a.name} ${done?'<span class="badge">✔</span>':''}</div>
+          <div class="sub">${a.desc}</div>
+        </div>
+      </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function renderPanel(){
+  if(currentTab === 'gen') renderGens();
+  else if(currentTab === 'upg') renderUpgs();
+  else if(currentTab === 'pres') renderPres();
+  else if(currentTab === 'ach') renderAch();
+}
+
+/* =========================================================
+   ACCIONES: COMPRAR
+   ========================================================= */
+function buyGen(id){
+  const g = GENERATORS.find(x=>x.id===id);
+  if(!g) return;
+  const owned = state.gens[id]||0;
+  const cost = genCost(g, owned);
+  if(state.coins < cost) return;
+  state.coins -= cost;
+  state.gens[id] = owned + 1;
+  sfxBuy();
+  renderPanel();
+  renderHeader();
+}
+
+function buyUpg(id){
+  const u = UPGRADES.find(x=>x.id===id);
+  if(!u || state.upgs[id]) return;
+  if(state.coins < u.cost) return;
+  state.coins -= u.cost;
+  state.upgs[id] = true;
+  sfxBuy();
+  toast('⚡ Mejora comprada', u.name, 'gold');
+  renderPanel();
+  renderHeader();
+}
+
+function buyPUpg(id){
+  const p = PUPGRADES.find(x=>x.id===id);
+  if(!p) return;
+  const lvl = state.pUpgs[id]||0;
+  if(lvl >= p.max) return;
+  const cost = pUpgradeCost(p, lvl);
+  if(state.cores < cost) return;
+  state.cores -= cost;
+  state.pUpgs[id] = lvl + 1;
+  sfxBuy();
+  toast('🌀 Mejora permanente', p.name + ' Nv ' + (lvl+1), 'pink');
+  renderPanel();
+  renderHeader();
+}
+
+/* =========================================================
+   PRESTIGIO
+   ========================================================= */
+function doPrestige(){
+  const gain = getPrestigeGain();
+  if(gain < 1) return;
+  if(!confirm(`¿Prestigiar y ganar ${fmt(gain)} Núcleos?\n\nPerderás monedas, generadores y mejoras normales. Las mejoras permanentes y los Núcleos se conservan.`)) return;
+  state.cores += gain;
+  state.totalCores += gain;
+  state.prestiges += 1;
+  // Reset run
+  state.coins = 0;
+  state.totalCoins = 0;
+  state.gens = {};
+  state.upgs = {};
+  // Bonus de inicio por mejora permanente
+  PUPGRADES.forEach(p=>{
+    if(p.effect==='startCoins'){
+      const lvl = state.pUpgs[p.id]||0;
+      state.coins += p.perLevel * lvl;
+    }
+  });
+  sfxPrestige();
+  toast('🌀 PRESTIGIO', `+${fmt(gain)} Núcleos`, 'pink');
+  save();
+  renderPanel();
+  renderHeader();
+}
+
+/* =========================================================
+   RESET TOTAL
+   ========================================================= */
+function resetAll(){
+  if(!confirm('¿Borrar TODO el progreso? Esto no se puede deshacer.')) return;
+  if(!confirm('¿Estás seguro? Perderás Núcleos, logros, todo.')) return;
+  localStorage.removeItem(SAVE_KEY);
+  state = defaultState();
+  renderPanel();
+  renderHeader();
+}
+
+/* =========================================================
+   CLICK EN EL ORBE
+   ========================================================= */
+let comboCount = 0;
+let comboLast = 0;
+const orb = document.getElementById('orb');
+const clickArea = document.getElementById('clickArea');
+const comboBadge = document.getElementById('comboBadge');
+
+function handleClick(e){
+  initAudio();
+  const now = performance.now();
+  if(now - comboLast < COMBO_WINDOW){
+    comboCount = Math.min(comboCount + 1, getComboMax());
+  } else {
+    comboCount = 1;
+  }
+  comboLast = now;
+  state.totalClicks += 1;
+
+  let power = getClickPower() * comboCount;
+  let crit = false;
+  const critChance = getCritChance();
+  if(critChance > 0 && Math.random() < critChance){
+    power *= 10;
+    crit = true;
+  }
+  state.coins += power;
+  state.totalCoins += power;
+
+  // Feedback visual
+  const rect = orb.getBoundingClientRect();
+  const cx = rect.left + rect.width/2;
+  const cy = rect.top + rect.height/2;
+  const x = (e.clientX || cx) - clickArea.getBoundingClientRect().left;
+  const y = (e.clientY || cy) - clickArea.getBoundingClientRect().top;
+  spawnFloater(x, y, '+' + fmt(power), crit);
+  spawnParticles(x, y, crit ? 8 : 4, crit);
+  sfxClick(comboCount);
+
+  // Combo badge
+  if(comboCount > 1){
+    comboBadge.textContent = `COMBO x${comboCount}`;
+    comboBadge.classList.add('on');
+  }
+
+  renderHeader();
+  // Actualizar affordability sin re-render completo (rápido)
+  updateAffordability();
+}
+
+function spawnFloater(x, y, text, crit){
+  const el = document.createElement('div');
+  el.className = 'floater';
+  el.textContent = text;
+  if(crit){
+    el.style.color = '#ffd24a';
+    el.style.textShadow = '0 0 10px #ffd24a, 0 0 20px #ffd24a';
+    el.style.fontSize = '20px';
+  }
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  clickArea.appendChild(el);
+  setTimeout(()=>el.remove(), 900);
+}
+
+function spawnParticles(x, y, count, crit){
+  for(let i=0;i<count;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    if(crit){ p.style.background = '#ffd24a'; p.style.boxShadow = '0 0 8px #ffd24a'; }
+    p.style.left = x + 'px';
+    p.style.top = y + 'px';
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 30 + Math.random() * 60;
+    const dx = Math.cos(angle) * dist;
+    const dy = Math.sin(angle) * dist;
+    p.animate([
+      { transform:'translate(-50%,-50%) scale(1)', opacity:1 },
+      { transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0)`, opacity:0 }
+    ], { duration: 600 + Math.random()*300, easing:'cubic-bezier(.2,.8,.3,1)' });
+    clickArea.appendChild(p);
+    setTimeout(()=>p.remove(), 900);
+  }
+}
+
+orb.addEventListener('pointerdown', handleClick);
+
+// Combo badge se apaga si pasa el tiempo
+setInterval(()=>{
+  if(performance.now() - comboLast > COMBO_WINDOW){
+    comboCount = 0;
+    comboBadge.classList.remove('on');
+  }
+}, 200);
+
+/* =========================================================
+   TOASTS
+   ========================================================= */
+const toastContainer = document.getElementById('toasts');
+function toast(ico, text, kind){
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind ? ' ' + kind : '');
+  el.innerHTML = `<span class="ico">${ico}</span><span>${text}</span>`;
+  toastContainer.appendChild(el);
+  setTimeout(()=>el.remove(), 3200);
+}
+
+/* =========================================================
+   LOGROS: chequeo periódico
+   ========================================================= */
+function checkAchievements(){
+  let changed = false;
+  ACHIEVEMENTS.forEach(a=>{
+    if(!state.ach[a.id] && a.check(state)){
+      state.ach[a.id] = true;
+      changed = true;
+      toast(a.ico, '¡Logro! ' + a.name, 'gold');
+      sfxAch();
+    }
+  });
+  if(changed && currentTab === 'ach') renderPanel();
+  return changed;
+}
+
+/* =========================================================
+   UPDATE: affordability rápida (sin rebuild)
+   ========================================================= */
+function updateAffordability(){
+  if(currentTab === 'gen'){
+    GENERATORS.forEach(g=>{
+      const owned = state.gens[g.id]||0;
+      const cost = genCost(g, owned);
+      const cards = sections.gen.querySelectorAll(`[data-buy="${g.id}"]`);
+      const can = state.coins >= cost;
+      cards.forEach(c=>{
+        if(c.classList.contains('card')){
+          c.classList.toggle('affordable', can);
+        } else {
+          c.disabled = !can;
+        }
+      });
+    });
+  } else if(currentTab === 'upg'){
+    let any = false;
+    UPGRADES.forEach(u=>{
+      if(state.upgs[u.id]) return;
+      const can = state.coins >= u.cost;
+      if(can) any = true;
+      const cards = sections.upg.querySelectorAll(`[data-buy-upg="${u.id}"]`);
+      cards.forEach(c=>{
+        if(c.classList.contains('card')) c.classList.toggle('affordable', can);
+        else c.disabled = !can;
+      });
+    });
+    document.getElementById('dotUpg').classList.toggle('on', any && currentTab!=='upg');
+  } else if(currentTab === 'pres'){
+    const gain = getPrestigeGain();
+    const btn = document.getElementById('btnPrestige');
+    if(btn){
+      btn.disabled = gain < 1;
+      btn.textContent = gain >= 1 ? 'PRESTIGIAR' : 'Necesitas ' + fmt(PRESTIGE_DIV) + ' monedas totales';
+    }
+    document.getElementById('dotPres').classList.toggle('on', gain>=1 && currentTab!=='pres');
+  }
+}
+
+/* =========================================================
+   GAME LOOP
+   ========================================================= */
+let lastTick = performance.now();
+let accum = 0;
+function loop(now){
+  requestAnimationFrame(loop);
+  if(state.paused) { lastTick = now; return; }
+  const dt = Math.min((now - lastTick) / 1000, 1); // cap 1s para evitar saltos
+  lastTick = now;
+
+  const cps = getCps();
+  const gain = cps * dt;
+  state.coins += gain;
+  state.totalCoins += gain;
+
+  accum += dt * 1000;
+  if(accum >= TICK_MS){
+    accum = 0;
+    renderHeader();
+    updateAffordability();
+    checkAchievements();
+  }
+}
+
+/* =========================================================
+   SAVE / LOAD
+   ========================================================= */
+function save(){
+  state.lastSave = Date.now();
+  try{
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return false;
+    const data = JSON.parse(raw);
+    state = Object.assign(defaultState(), data);
+    state.gens = state.gens || {};
+    state.upgs = state.upgs || {};
+    state.ach = state.ach || {};
+    state.pUpgs = state.pUpgs || {};
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+/* =========================================================
+   OFFLINE PROGRESS
+   ========================================================= */
+function applyOffline(){
+  const now = Date.now();
+  const elapsed = (now - (state.lastSave||now)) / 1000;
+  if(elapsed < 30) return; // menos de 30s no molestar
+  const cap = getOfflineCapSeconds();
+  const secs = Math.min(elapsed, cap);
+  const cps = getCps();
+  const gain = cps * secs;
+  if(gain < 1) return;
+  state.coins += gain;
+  state.totalCoins += gain;
+  // Mostrar modal
+  showOfflineModal(secs, gain);
+}
+function showOfflineModal(secs, gain){
+  const h = Math.floor(secs/3600);
+  const m = Math.floor((secs%3600)/60);
+  const s = Math.floor(secs%60);
+  const t = h>0 ? `${h}h ${m}m` : m>0 ? `${m}m ${s}s` : `${s}s`;
+  document.getElementById('modal').innerHTML = `
+    <h2>⏳ Progreso Offline</h2>
+    <p>Estuviste ausente <b>${t}</b> y tus generadores siguieron trabajando:</p>
+    <div class="big-num">+${fmt(gain)} 💎</div>
+    <button id="btnOk">GENIAL</button>
+  `;
+  const ov = document.getElementById('overlay');
+  ov.classList.add('on');
+  document.getElementById('btnOk').addEventListener('click', ()=>{
+    ov.classList.remove('on');
+  });
+}
+
+/* =========================================================
+   CONTROLES HEADER
+   ========================================================= */
+document.getElementById('btnSound').addEventListener('click', (e)=>{
+  state.muted = !state.muted;
+  e.currentTarget.textContent = state.muted ? '🔇' : '🔊';
+  e.currentTarget.classList.toggle('off', state.muted);
+  if(!state.muted) initAudio();
+  save();
+});
+document.getElementById('btnPause').addEventListener('click', (e)=>{
+  state.paused = !state.paused;
+  e.currentTarget.textContent = state.paused ? '▶' : '⏸';
+  e.currentTarget.classList.toggle('off', state.paused);
+  save();
+});
+
+/* =========================================================
+   DELEGACIÓN DE EVENTOS EN PANEL
+   ========================================================= */
+sections.gen.addEventListener('click', (e)=>{
+  const t = e.target.closest('[data-buy]');
+  if(t) buyGen(t.dataset.buy);
+});
+sections.upg.addEventListener('click', (e)=>{
+  const t = e.target.closest('[data-buy-upg]');
+  if(t) buyUpg(t.dataset.buyUpg);
+});
+sections.pres.addEventListener('click', (e)=>{
+  if(e.target.id === 'btnPrestige'){ doPrestige(); return; }
+  if(e.target.id === 'btnReset'){ resetAll(); return; }
+  const t = e.target.closest('[data-buy-pupg]');
+  if(t) buyPUpg(t.dataset.buyPupg);
+});
+
+/* =========================================================
+   VISIBILITY: guardar al ocultar
+   ========================================================= */
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){ save(); }
+  else { lastTick = performance.now(); }
+});
+window.addEventListener('beforeunload', save);
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function init(){
+  const hasSave = load();
+  // Aplicar offline si había save
+  if(hasSave) applyOffline();
+
+  // Estado de botones
+  document.getElementById('btnSound').textContent = state.muted ? '🔇' : '🔊';
+  document.getElementById('btnSound').classList.toggle('off', state.muted);
+  document.getElementById('btnPause').textContent = state.paused ? '▶' : '⏸';
+  document.getElementById('btnPause').classList.toggle('off', state.paused);
+
+  renderHeader();
+  renderPanel();
+
+  // Overlay de bienvenida si no hay save
+  if(!hasSave){
+    document.getElementById('overlay').classList.add('on');
+    document.getElementById('btnStart').addEventListener('click', ()=>{
+      initAudio();
+      document.getElementById('overlay').classList.remove('on');
+      save();
+    });
+  }
+
+  // Loop
+  lastTick = performance.now();
+  requestAnimationFrame(loop);
+
+  // Autosave cada 10s
+  setInterval(save, 10000);
+}
+
+init();
+
+})();
+</script>
+</body>
+</html>
